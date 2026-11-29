@@ -13,6 +13,73 @@
 var CONTENT_TABS = ['Skills', 'Characters', 'Character components', 'Created skills', 'Rites', 'Adversaries', 'Sanctuary', 'Rules'];
 var STATUSES = ['Good', 'Update', 'Delete', 'Idea'];
 
+var SNAPSHOT_URL = 'https://reigansander-cloud.github.io/unmaking-editor/editor_data.js';
+
+/**
+ * Fills a new, empty sheet with the game's content: every tab, every row, with Status and Art columns.
+ * Reads the snapshot published with the editor (editor_data.js). Run it once from the script editor.
+ * It refuses to touch a tab that already has rows, so it can't overwrite edits.
+ */
+function importContentFromSite() {
+  var js = UrlFetchApp.fetch(SNAPSHOT_URL + '?v=' + Date.now()).getContentText();
+  var start = js.indexOf('window.UNMAKING_SNAPSHOT = ') + 'window.UNMAKING_SNAPSHOT = '.length;
+  var end = js.indexOf(';\nwindow.UNMAKING_EFFECTS');
+  var data = JSON.parse(js.slice(start, end));
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var made = [];
+  CONTENT_TABS.forEach(function (name, ti) {
+    var rows = data[name] || [];
+    var sh = ss.getSheetByName(name);
+    if (!sh) {
+      // reuse the blank first sheet for the first tab
+      var first = ss.getSheets()[0];
+      if (ti === 0 && first.getLastRow() === 0) { sh = first; sh.setName(name); }
+      else sh = ss.insertSheet(name);
+    }
+    if (sh.getLastRow() > 1) { made.push(name + ': already has rows, left alone'); return; }
+    var headers = [];
+    rows.forEach(function (r) { Object.keys(r).forEach(function (k) { if (k !== '_row' && headers.indexOf(k) < 0) headers.push(k); }); });
+    if (name === 'Skills' && headers.indexOf('Art') < 0) headers.splice(headers.indexOf('ID') + 1, 0, 'Art');
+    if (headers.indexOf('Status') < 0) headers.push('Status');
+    var values = [headers];
+    rows.forEach(function (r, i) {
+      values.push(headers.map(function (h) {
+        if (h === 'Art' && !r.Art) return i + 1;
+        if (h === 'Status' && !r.Status) return 'Good';
+        var v = r[h] == null ? '' : String(r[h]);
+        return v;
+      }));
+    });
+    var rg = sh.getRange(1, 1, values.length, headers.length);
+    rg.setNumberFormat('@');
+    rg.setValues(values);
+    sh.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#2a1d17').setFontColor('#e6c48a');
+    sh.setFrozenRows(1);
+    sh.getRange(2, 1, Math.max(1, values.length - 1), headers.length).setVerticalAlignment('top').setWrap(true);
+    made.push(name + ': ' + (values.length - 1) + ' rows');
+  });
+  SpreadsheetApp.flush();
+  setUpForEditorQuiet_();
+  Logger.log(made.join('\n'));
+  return made.join('\n');
+}
+
+/** setUpForEditor without the alert (used after the import). */
+function setUpForEditorQuiet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  CONTENT_TABS.forEach(function (name) {
+    var sh = ss.getSheetByName(name);
+    if (!sh) return;
+    var col = headerMap_(sh);
+    if (!col['Status']) return;
+    var rule = SpreadsheetApp.newDataValidation().requireValueInList(STATUSES.concat(['Converted', 'Review', 'New']), true).setAllowInvalid(true).build();
+    sh.getRange(2, col['Status'], Math.max(sh.getMaxRows() - 1, 1), 1).setDataValidation(rule);
+  });
+}
+
+/** Writes the editor key to the execution log (View → Logs). */
+function logEditorKey() { Logger.log('Editor key: ' + editorKey_()); }
+
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Unmaking')
     .addItem('Set up for the editor', 'setUpForEditor')
