@@ -13,6 +13,17 @@
 var CONTENT_TABS = ['Skills', 'Characters', 'Character components', 'Created skills', 'Rites', 'Adversaries', 'Sanctuary', 'Rules'];
 var STATUSES = ['Good', 'Update', 'Delete', 'Idea'];
 
+// The sheet this script serves. Bound scripts use the open sheet; a standalone copy uses this ID.
+var SHEET_ID = '1W_7__md1kC2KcHKbiwL2nfCqQpel9NyKeFhKnBBVd8Q';
+function ss_() { var s = null; try { s = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) {} return s || SpreadsheetApp.openById(SHEET_ID); }
+
+/** Edit and open triggers that work whether or not the script is bound to the sheet. Safe to run twice. */
+function installTriggers() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (['onEdit', 'onOpen'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('onEdit').forSpreadsheet(SHEET_ID).onEdit().create();
+  ScriptApp.newTrigger('onOpen').forSpreadsheet(SHEET_ID).onOpen().create();
+}
+
 var SNAPSHOT_URL = 'https://reigansander-cloud.github.io/unmaking-editor/editor_data.js';
 
 /**
@@ -25,7 +36,7 @@ function importContentFromSite() {
   var start = js.indexOf('window.UNMAKING_SNAPSHOT = ') + 'window.UNMAKING_SNAPSHOT = '.length;
   var end = js.indexOf(';\nwindow.UNMAKING_EFFECTS');
   var data = JSON.parse(js.slice(start, end));
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = ss_();
   var made = [];
   CONTENT_TABS.forEach(function (name, ti) {
     var rows = data[name] || [];
@@ -66,7 +77,7 @@ function importContentFromSite() {
 
 /** setUpForEditor without the alert (used after the import). */
 function setUpForEditorQuiet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = ss_();
   CONTENT_TABS.forEach(function (name) {
     var sh = ss.getSheetByName(name);
     if (!sh) return;
@@ -81,6 +92,7 @@ function setUpForEditorQuiet_() {
 function logEditorKey() { Logger.log('Editor key: ' + editorKey_()); }
 
 function onOpen() {
+  try { SpreadsheetApp.getUi(); } catch (e) { return; }
   SpreadsheetApp.getUi().createMenu('Unmaking')
     .addItem('Set up for the editor', 'setUpForEditor')
     .addItem('Editor link and key', 'showEditorLink')
@@ -99,7 +111,7 @@ function headerMap_(sh) {
 }
 
 function setUpForEditor() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = ss_();
   var done = [];
   CONTENT_TABS.forEach(function (name) {
     var sh = ss.getSheetByName(name);
@@ -137,6 +149,7 @@ function setUpForEditor() {
 
 /** Hand edits mark the row Update (except Idea / Delete rows, and edits to the Status column itself). */
 function onEdit(e) {
+  if (!e || !e.range) return;
   var sh = e.range.getSheet();
   if (CONTENT_TABS.indexOf(sh.getName()) < 0 || e.range.getRow() < 2) return;
   var col = headerMap_(sh);

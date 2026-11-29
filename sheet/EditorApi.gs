@@ -52,7 +52,7 @@ function tab_(sheet) {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (String(p.key || '') !== editorKey_()) return out_({ ok: false, error: 'That key is wrong. Unmaking menu → Editor link and key shows the right one.' });
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = ss_();
   var tabs = {};
   EDITOR_TABS.forEach(function (name) { var sh = ss.getSheetByName(name); if (sh) tabs[name] = tab_(sh); });
   return out_({ ok: true, tabs: tabs, sheet: ss.getName(), at: new Date().toISOString() });
@@ -65,7 +65,7 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var ss = ss_();
     var results = [];
     (body.edits || []).forEach(function (edit) {
       try { results.push(apply_(ss, edit)); }
