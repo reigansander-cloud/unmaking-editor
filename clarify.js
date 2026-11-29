@@ -172,11 +172,16 @@ function readMapping(line) {
     let head = '', body = sec;
     if (m && (SECTION_LABEL[m[1]] !== undefined || ['note', 'text', 'icon', 'name', 'art', 'slots', 'kw', 'static', 'protected', 'duration', 'impl', 'pair', 'components', 'cost'].includes(m[1]))) { head = m[1]; body = m[2]; }
     if (head === 'note') { note = body; return; }
-    if (['text', 'icon', 'name', 'art', 'slots', 'kw', 'impl', 'pair', 'cost'].includes(head)) return;
+    if (head === 'pair') {
+      const other = ((window.UNMAKING_SNAPSHOT || {}).Skills || []).find(r => r.ID === body.trim());
+      extras.push(`Unstable: its other side is ${other ? other.Name : body.trim()}. You choose which side is up when you gain it, and it turns over at the end of every round (it stays the same card, with its Fog).`);
+      return;
+    }
+    if (['text', 'icon', 'name', 'art', 'slots', 'kw', 'impl', 'cost'].includes(head)) return;
     if (head === 'protected') { extras.push("Can't be forgotten or sacrificed."); return; }
     if (head === 'duration') { extras.push(`Lasts ${body} rounds, then is forgotten.`); return; }
     if (head === 'components') { extras.push('Starts with: ' + body.split(',').map(x => x.trim().replace(/^CP-/, '').replace(/_[a-z_]+_d+$/, '').replace(/_/g, ' ').replace(/w/g, c => c.toUpperCase())).join(', ') + '.'); return; }
-    if (head === 'static') { body.split(',').map(x => x.trim()).filter(Boolean).forEach(st => { if (/^COST\d=/.test(st)) extras.push(`Costs ${st.split('=')[1]} Conviction (${st.startsWith('COST1') ? 'first' : 'second'} step).`); else if (st !== 'PERSIST') extras.push(`A rule of its own, applied by the game (${st.replace(/_/g, ' ').toLowerCase()}).`); else extras.push('Not cleared at round end; activate it once a round while it is filled.'); }); return; }
+    if (head === 'static') { body.split(',').map(x => x.trim()).filter(Boolean).forEach(st => { if (/^COST\d=/.test(st)) extras.push(`Costs ${st.split('=')[1]} Conviction (${st.startsWith('COST1') ? 'first' : 'second'} step).`); else if (st === 'UNSTABLE_BACK') extras.push('The back face: never offered on its own (the front is offered, and you pick the side when you gain it).'); else if (st !== 'PERSIST') extras.push(`A rule of its own, applied by the game (${st.replace(/_/g, ' ').toLowerCase()}).`); else extras.push('Not cleared at round end; activate it once a round while it is filled.'); }); return; }
     const words = opsWords(body);
     if (words) out.push([SECTION_LABEL[head] ?? head, words]);
   });
