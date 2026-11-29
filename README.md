@@ -2,6 +2,8 @@
 
 **Live:** https://reigansander-cloud.github.io/unmaking-editor/ (repo: github.com/reigansander-cloud/unmaking-editor)
 
+**Sheet:** "The Long Unmaking — Content" — https://docs.google.com/spreadsheets/d/1W_7__md1kC2KcHKbiwL2nfCqQpel9NyKeFhKnBBVd8Q/edit . Its script project is separate from the sheet (it finds the sheet by ID and installs its own edit/open triggers); the web app is deployed. The link and key are in the local, un-committed `sheet_link.js`.
+
 A web editor for the game's content, built the same way as the Glimpses editor:
 
 **Google Sheet** (the database) ⇄ **Apps Script web app** (`sheet/EditorApi.gs`) ⇄ **this site** (hosted on GitHub Pages).
@@ -15,7 +17,7 @@ Edits save to the sheet a moment after you stop typing and mark the row **Update
 
 Without a link, **Browse without a sheet** opens the built-in snapshot. Any edits you make then stay in your browser.
 
-## One-time setup
+## One-time setup (done for this project — kept for reference)
 
 1. **Make the sheet.**
    1. Upload `The_Long_Unmaking_Content.xlsx` to Google Drive.

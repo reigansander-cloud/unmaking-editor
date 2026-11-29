@@ -565,10 +565,10 @@ function renderPreview() {
       art: kind === 'skill' ? artNo(rec) : '', sacrifice: val(rec, 'Sacrifice'), duration: val(rec, 'Duration'),
     };
     if (kind === 'rite') c.artFile = `art/${iconFor(rec)}.webp`;
-    stage.appendChild(scaled(cardEl(c), 742, 488, _zoom));
+    { const lit = cardEl(c); lit.classList.add('lit'); stage.appendChild(scaled(lit, 599, 400, _zoom * 1.2)); stage.appendChild(el('div', 'cap', 'Lit: how it glows when you can fill it.')); }
     if (c.keywords.length) stage.appendChild(el('div', 'cap', c.keywords.map(k => `<b style="color:${KW_COLOR[k]}">${k}</b> — ${esc(KW_RULE[k])}`).join('<br>')));
     // the same card dimmed, as it looks when you can't fill it
-    if (kind === 'skill') { const dim = cardEl(c); dim.style.filter = 'brightness(.5) drop-shadow(0 10px 20px rgba(0,0,0,.55))'; stage.appendChild(scaled(dim, 742, 488, _zoom * 0.5)); stage.appendChild(el('div', 'cap', 'Dimmed: how it looks when you don\'t have the dice.')); }
+    if (kind === 'skill') { const dim = cardEl(c); dim.style.filter = 'brightness(.5) drop-shadow(0 10px 20px rgba(0,0,0,.55))'; stage.appendChild(scaled(dim, 599, 400, _zoom * 0.6)); stage.appendChild(el('div', 'cap', 'Dimmed: how it looks when you don\'t have the dice.')); }
   } else if (kind === 'enemy') {
     stage.appendChild(foeEl({ name: val(rec, 'Name'), archon: /archon/i.test(val(rec, 'Source')), art: enemyArt(rec), req: val(rec, 'Dice requirements'),
       conv: val(rec, 'Conviction'), aff: val(rec, 'Looming Affliction'), trib: val(rec, 'Tribulation'), stretch: val(rec, 'Stretch') }));

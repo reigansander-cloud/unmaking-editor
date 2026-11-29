@@ -111,24 +111,26 @@ function textHtml(t) {
  */
 function cardEl(c) {
   const passive = c.slots.length === 0;
-  const frame = c.kind === 'component' ? 'frame_starting' : c.kind === 'created' ? 'frame_created' : passive ? 'frame_passive' : 'frame_normal';
+  const frame = c.kind === 'component' ? 'frameT_teal' : c.kind === 'created' ? 'frameT_gold' : 'frameT_navy';
   const el = document.createElement('div');
   el.className = 'ucard';
   let h = `<img class="layer" src="art/${frame}.webp" alt="">`;
   if (c.keywords.length) {
     h += `<div class="ink" style="background:${KW_COLOR[c.keywords[0]]}"></div>`;
-    c.keywords.slice(0, 4).forEach((k, i) => {
-      h += `<div class="sym" title="${esc(k + ' — ' + KW_RULE[k])}" style="top:${30 + i * 96}px;-webkit-mask-image:url(art/kw_${k.toLowerCase()}.webp);mask-image:url(art/kw_${k.toLowerCase()}.webp)"></div>`;
+    c.keywords.slice(0, 3).forEach((k, i) => {
+      h += `<div class="sym" title="${esc(k + ' — ' + KW_RULE[k])}" style="top:${20 + i * 74}px;-webkit-mask-image:url(art/kw_${k.toLowerCase()}.webp);mask-image:url(art/kw_${k.toLowerCase()}.webp)"></div>`;
     });
   }
   h += `<div class="title">${esc(c.name || '(no name)')}</div>`;
   const art = c.artFile || (c.art ? `art/skill_${String(c.art).padStart(3, '0')}.webp` : '');
   if (art) h += `<img class="art" src="${art}" alt="" onerror="this.remove()">`;
-  const fs = Math.max(16, Math.min(30, 34 - c.text.length / 5));
+  const t = c.text || '', icons = (t.match(/(Conviction|Fortitude|Resolve|Despair|Fog|Dice|Die)/g) || []).length;
+  let fs = 14;
+  for (let lines = 1; lines <= 3; lines++) fs = Math.max(fs, Math.min(27, 58 / (lines * 1.25), 436 * lines * 0.9 / Math.max(1, (t.length + 3 * icons) * 0.52)));
   h += `<div class="text" style="font-size:${fs}px">${textHtml(c.text || (passive ? 'No printed effect.' : ''))}</div>`;
   if (passive) h += `<div class="passive">Passive — always in effect</div>`;
   else {
-    const small = c.slots.length > 8;
+    const small = c.slots.length > 7;
     h += `<div class="slots${small ? ' small' : ''}">` + c.slots.map(s => `<img class="${s.red ? 'red' : ''}" src="art/${s.face ? 'slot_' + s.face : 'slot_match'}.webp" title="${s.face ? 'Needs a ' + s.face : 'Matching: all these take the same value'}${s.red ? ' (red: optional, pays for the red text)' : ''}" alt="">`).join('') + '</div>';
   }
   const badges = [];
