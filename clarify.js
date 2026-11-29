@@ -198,7 +198,7 @@ const KIND_RULES = {
     Boon: ['A permanent passive effect for the rest of the journey.'], Service: ['Happens once, when you choose it at the sanctuary.'] },
   enemy: ['Commit dice to its requirements and Conviction to its total; it is unmade the moment all are met (no hit points).',
     'Looming Affliction applies only while it is the adversary in front of you.',
-    'Tribulation: at the end of each round it still stands, you suffer that much Despair (scaled by difficulty: Tuned ×0.35, Gentle ×0.25). Fortitude absorbs Despair first.',
+    'Tribulation: at the end of each round it still stands, you suffer that much Despair. Fortitude absorbs Despair first.',
     'Any adversary can appear in any stretch (the Stretch column is ignored), in a random order, each once per journey; each stretch ends with a random Archon.',
     'Later stretches buff it: per stretch past the first, +1 die requirement (another of a face it already asks for; one more matching die if all match; any face if it asks for none), +1 Conviction and +1 Despair at round end (added to the base of scaling Tribulations too).'],
   character: ['Each stretch brings as many adversaries as this character\'s Path cards, then the Archon.'],
