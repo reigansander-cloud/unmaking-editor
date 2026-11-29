@@ -182,3 +182,11 @@ dialog .msg.ok { color: var(--good); } dialog .msg.bad { color: var(--bad); }
 #artGrid button img { width: 100%; height: 66px; object-fit: contain; display: block; }
 #artGrid button span { position: absolute; left: 3px; top: 1px; font-size: 10.5px; color: #5a4a3a; }
 #artGrid button.used { opacity: .55; }
+
+/* mechanical clarifications (collapsed) */
+.clarify { margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; background: #17120f; font-size: 13px; }
+.clarify summary { cursor: pointer; padding: 7px 10px; color: var(--gold); font-family: Cinzel, var(--serif); letter-spacing: .4px; user-select: none; }
+.clarify ul { margin: 0; padding: 2px 14px 10px 28px; color: #d9c6a2; line-height: 1.45; }
+.clarify li { margin: 3px 0; }
+.clarify li b { color: #f1d9b2; }
+.clarify li.note { color: #c9b38c; font-style: italic; }

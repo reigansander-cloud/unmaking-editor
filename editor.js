@@ -446,6 +446,7 @@ function renderForm() {
   const top = fieldset(form, 'Row');
   top.appendChild(statusField(rec));
   const mb = mappingBox(rec); if (mb) top.appendChild(mb);
+  const cb = clarifyBox(rec); if (cb) top.appendChild(cb);
   const h = rec.tab;
   if (cfg.kind === 'skill') {
     const f = fieldset(form, 'Card');
