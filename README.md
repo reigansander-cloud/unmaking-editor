@@ -1,5 +1,7 @@
 # The Long Unmaking — content editor
 
+**Live:** https://reigansander-cloud.github.io/unmaking-editor/ (repo: github.com/reigansander-cloud/unmaking-editor)
+
 A web editor for the game's content, built the same way as the Glimpses editor:
 
 **Google Sheet** (the database) ⇄ **Apps Script web app** (`sheet/EditorApi.gs`) ⇄ **this site** (hosted on GitHub Pages).
@@ -33,7 +35,7 @@ Without a link, **Browse without a sheet** opens the built-in snapshot. Any edit
    1. In the sheet, choose **Unmaking → Editor link and key**.
    2. In the editor, press ⚙ and paste the link and the key.
    3. Optional: to fill the link in automatically on your computer, copy `sheet_link.example.js` to `sheet_link.js` and add them there. `sheet_link.js` is never committed, because the key grants write access.
-6. **Put the site online.** Push this folder to a GitHub repository, then turn on **Settings → Pages**: "Deploy from a branch", `main`, `/ (root)`.
+6. **Put the site online.** Done: this folder is the `unmaking-editor` repo, served by GitHub Pages from `main`. To update the live site, commit here and run `git push`.
 
 ## Getting sheet changes into the game
 
