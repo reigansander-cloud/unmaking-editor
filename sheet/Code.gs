@@ -71,6 +71,7 @@ function importContentFromSite() {
   });
   SpreadsheetApp.flush();
   setUpForEditorQuiet_();
+  try { installTriggers(); made.push('triggers installed'); } catch (e) { made.push('triggers: ' + e.message); }
   Logger.log(made.join('\n'));
   return made.join('\n');
 }
