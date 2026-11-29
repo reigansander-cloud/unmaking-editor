@@ -190,3 +190,13 @@ dialog .msg.ok { color: var(--good); } dialog .msg.bad { color: var(--bad); }
 .clarify li { margin: 3px 0; }
 .clarify li b { color: #f1d9b2; }
 .clarify li.note { color: #c9b38c; font-style: italic; }
+
+/* a character's own card: no keyword bar, so the picture and words move left and grow (as in the game) */
+.ucard.bare .banner { left: 14px; width: 572px; }
+.ucard.bare .title { left: 46px; width: 508px; }
+.ucard.bare .artbox { left: 20px; width: 310px; }
+.ucard.bare .artframe { left: 14px; width: 322px; }
+.ucard.bare .rule { left: 337px; }
+.ucard.bare .text { left: 342px; width: 242px; }
+.ucard.bare .slots, .ucard.bare .passive { left: 18px; width: 564px; }
+.ucard.bare .badges { left: 26px; width: 298px; }

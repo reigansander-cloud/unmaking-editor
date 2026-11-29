@@ -119,10 +119,11 @@ function cardEl(c) {
   const rite = c.kind === 'rite';
   const passive = c.slots.length === 0;
   const el = document.createElement('div');
-  el.className = 'ucard' + (rite ? ' rite' : '');
+  const bare = c.kind === 'component';   // a character's own card: no keyword bar
+  el.className = 'ucard' + (rite ? ' rite' : '') + (bare ? ' bare' : '');
   const strip = rite ? 'kwstrip_unstable' : c.keywords.length ? 'kwstrip_' + c.keywords[0].toLowerCase() : 'kwstrip_plain';
-  let h = `<div class="body"></div><img class="strip" src="art/${strip}.webp" alt="">`;
-  c.keywords.slice(0, 3).forEach((k, i) => {
+  let h = bare ? '<div class="body"></div>' : `<div class="body"></div><img class="strip" src="art/${strip}.webp" alt="">`;
+  if (!bare) c.keywords.slice(0, 3).forEach((k, i) => {
     h += `<div class="sym" title="${esc(k + ' — ' + KW_RULE[k])}" style="top:${26 + i * 66}px;-webkit-mask-image:url(art/kw_${k.toLowerCase()}.webp);mask-image:url(art/kw_${k.toLowerCase()}.webp)"></div>`;
   });
   h += `<img class="banner" src="art/card_banner.webp" alt=""><div class="title">${esc(c.name || '(no name)')}</div>`;
