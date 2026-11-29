@@ -156,7 +156,17 @@ async function save(refs, auto) {
       const existing = t.rows.find(r => r.row === res.row);
       if (existing) existing.cells = res.cells; else t.rows.push({ row: res.row, cells: res.cells });
       const wasRef = res.ref, newRef = refOf(res.tab, res.row);
+      // Keep anything typed while this save was on its way: only the values the sheet now holds are done.
+      const d = S.drafts[wasRef], sentVals = (edits.find(e => e.ref === wasRef) || {}).values || {};
       delete S.drafts[wasRef];
+      if (d) {
+        Object.keys(d.values).forEach(h => { if (h in sentVals && String(d.values[h]) === String(sentVals[h])) delete d.values[h]; });
+        if (Object.keys(d.values).length) {
+          const cfg = TABS[res.tab], ci = t.headers.indexOf(cfg.id);
+          d.row = res.row; d.match = { column: cfg.id, value: ci >= 0 ? (res.cells[ci] ?? '') : '' };
+          S.drafts[newRef] = d;
+        }
+      }
       if (S.ref === wasRef) S.ref = newRef;
     });
     saveStore();
@@ -165,8 +175,21 @@ async function save(refs, auto) {
   } catch (e) {
     setConn('bad', 'Save failed'); toast(e.message, true);
   } finally {
-    S.saving = false; renderList(); updateHud(); renderForm();
+    S.saving = false; renderList(); updateHud();
+    // Rebuilding the form under someone's cursor throws them out of the field, so only refresh it when idle.
+    if (typing()) refreshChangedMarks(); else renderForm();
+    if (dirtyRefs().length) scheduleAutoSave();
   }
+}
+/** True while a field of the form has the keyboard. */
+function typing() { const a = document.activeElement; return !!(a && a.closest && a.closest('#form') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
+/** Re-mark which fields differ from the sheet, without rebuilding them. */
+function refreshChangedMarks() {
+  const rec = S.ref ? record(S.ref) : null; if (!rec) return;
+  document.querySelectorAll('#form [data-h]').forEach(f => {
+    const h = f.dataset.h;
+    f.closest('.f')?.classList.toggle('changed', String(val(rec, h)) !== String(rec.base[h] ?? ''));
+  });
 }
 
 // ----- chrome ----------------------------------------------------------------------------------------------
@@ -640,7 +663,7 @@ function start() {
   else if (S.url && S.key) reload(true);
   else { setConn('', 'Not linked'); openSetup(); }
   // stay in step with the sheet
-  setInterval(() => { if (!S.local && S.url && !S.saving && !dirtyRefs().length && !document.hidden) reload(true); }, 45000);
+  setInterval(() => { if (!S.local && S.url && !S.saving && !dirtyRefs().length && !document.hidden && !typing()) reload(true); }, 45000);
   window.addEventListener('beforeunload', () => { if (!S.local && dirtyRefs().length) save(dirtyRefs(), true); });
 }
 document.addEventListener('DOMContentLoaded', start);
