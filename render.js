@@ -82,7 +82,12 @@ function cleanText(raw, name) {
     const a = lines[0].replace(/[^A-Za-z]/g, '').toUpperCase(), b = nm.replace(/[^A-Za-z]/g, '').toUpperCase();
     if (a && (b.startsWith(a) || a === b)) { nm = b.slice(a.length); lines.shift(); if (!nm) break; } else break;
   }
-  t = lines.join(' ').replace(/\s+/g, ' ').trim();
+  // each separate effect on its own line (as in the game): a printed line that starts with an effect word is a new line,
+  // unless the line before runs on; a new sentence is a new line too
+  const FRESH = /^((Gain|Reroll|Flip|Forget|Lose|Suffer|Heal|Clear|Place|Remove|Resolve|Double|Set|Choose|Once|Each|Every|When|Whenever|If|At|After|On|This|Next|You|Your|Don't|Cannot|Track|Then)\b|\d[-–\d]*:)/;
+  const RUNON = /(\b(and|or|to|a|an|the|of|then|if|for|per|your|that|this|with|when|on|in|at|may|immediately|freely|filled|another|other|any|all|last)|[,:])$/i;
+  t = lines.map(l => l.replace(/\s+/g, ' ').trim()).reduce((acc, l, i) => i === 0 ? l : acc + (FRESH.test(l) && !RUNON.test(acc.trimEnd()) ? '\n' : ' ') + l, '');
+  t = t.replace(/([.!])\s+(?=[A-Z])/g, '$1\n').replace(/[ \t]+/g, ' ').trim();
   // Wither is retired in the game: it reads as gaining Fortitude
   t = t.replace(/including self-Withering/g, 'including self-inflicted Despair')
     .replace(/Wither yourself for (\d+)\s*\(suffer \1 Despair\)/g, 'suffer $1 Despair')
@@ -98,7 +103,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<':
 /** Card text → HTML: resources, dice, reroll, flip and keywords drawn as their symbols in place of the word (as
  *  in the game). "Resolve" stays a word when it is the verb. A doubled Fog symbol is one Fog. dark = on a dark card. */
 function textHtml(t, dark) {
-  let h = esc(t).replace(/\bFog(\s+Fog\b)+/g, 'Fog');
+  let h = esc(t).replace(/\bFog(\s+Fog\b)+/g, 'Fog').replace(/\n/g, '<br>');
   h = h.replace(/\{red:\s*(.*?)\}/g, '<span style="color:#c2321f">$1</span>').replace(/\{blue:\s*(.*?)\}/g, '<span style="color:#2a52a0">$1</span>');
   const img = (file, title) => `<img class="ico" src="art/${file}.webp" alt="${title}" title="${title}">`;
   KEYWORDS.forEach(k => { h = h.replace(new RegExp('(?<![\\w/"=])' + k + '\\b(?![^<]*>)', 'g'), `<span class="kw" title="${esc(k + ' — ' + KW_RULE[k])}">${img('kw_' + k.toLowerCase(), k)}</span>`); });
