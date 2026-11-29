@@ -1,5 +1,5 @@
 /**
- * THE LONG UNMAKING — sheet script (Extensions → Apps Script → Code.gs).
+ * DRAGON'S FAVOR — sheet script (Extensions → Apps Script → Code.gs).
  *
  * Adds an "Unmaking" menu:
  *   • Set up for the editor  — gives every content tab a Status column (Good / Update / Delete / Idea),

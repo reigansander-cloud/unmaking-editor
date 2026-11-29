@@ -1,6 +1,7 @@
-// The Long Unmaking — previews drawn like the game: cards on the parchment frames with the whole frame's ink
-// repainted in the keyword's pigment, the symbol cut out of the strip in parchment, art in the top box, the
-// ability in the middle box and the dice slots along the bottom.
+// Dragon's Favor — previews drawn like the game: the parchment card with its keyword strip (the keyword's
+// pigment, its symbol cut out in parchment), the title banner, the picture on the left in its gold frame, the
+// ability beside it (resources, dice, reroll, flip and keywords shown as their symbols) and large dice slots
+// across the foot. Rites are drawn as dark violet cards.
 'use strict';
 
 const KEYWORDS = ['Chord', 'Story', 'Harmony', 'Melody', 'Rhythm', 'Concoction', 'Catalyst', 'Brew', 'Fusion', 'Bond',
@@ -29,12 +30,12 @@ const KW_RULE = {
   Phantom: 'Forgotten after it resolves, or at round end.',
   Lifeless: 'One fewer die to fill per Skill forgotten this round (at least one).',
   Seance: 'Forget this any time to flip any number of dice.',
-  Agony: 'As it is filled, suffer 1 Despair.',
+  Agony: 'As it is filled, lose 1 Resolve.',
   Grimoire: 'When gained, also gain a Tome.',
   Refound: 'Dice may be placed a few at a time across rounds; resolves when full.',
   Ritual: 'Up to 4 fills a round; the nth fill resolves n times.',
   Rune: 'Forget this any time to resolve it without dice.',
-  Bountiful: 'When gained, each option in your next reward carries a bonus Die.',
+  Bountiful: 'When gained, each Skill in your next offer carries a bonus Die.',
   Patient: 'When filled with no Fog, may store a Fog instead; spend it to resolve.',
   Unstable: 'Two faces; turns over at each round end.',
 };
@@ -94,44 +95,47 @@ function cleanText(raw, name) {
 
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
-/** Card text → HTML with resource icons and coloured keywords. */
-function textHtml(t) {
-  let h = esc(t);
+/** Card text → HTML: resources, dice, reroll, flip and keywords drawn as their symbols in place of the word (as
+ *  in the game). "Resolve" stays a word when it is the verb. A doubled Fog symbol is one Fog. dark = on a dark card. */
+function textHtml(t, dark) {
+  let h = esc(t).replace(/\bFog(\s+Fog\b)+/g, 'Fog');
   h = h.replace(/\{red:\s*(.*?)\}/g, '<span style="color:#c2321f">$1</span>').replace(/\{blue:\s*(.*?)\}/g, '<span style="color:#2a52a0">$1</span>');
-  const icons = { Conviction: 'ico_conviction', Fortitude: 'ico_fortitude', Resolve: 'ico_resolve', Despair: 'ico_despair', Fog: 'ico_fog' };
-  Object.entries(icons).forEach(([w, ic]) => { h = h.replace(new RegExp('\\b' + w + '\\b', 'g'), `<img src="art/${ic}.webp" alt="">${w}`); });
-  h = h.replace(/\b(Dice|Die)\b/g, '<img src="art/ico_die.webp" alt="">$1');
-  KEYWORDS.forEach(k => { h = h.replace(new RegExp('(?<![\\w/"])' + k + '\\b(?![^<]*>)', 'g'), `<span class="kw" style="color:${KW_COLOR[k]}" title="${esc(KW_RULE[k])}">${k}</span>`); });
+  const img = (file, title) => `<img class="ico" src="art/${file}.webp" alt="${title}" title="${title}">`;
+  KEYWORDS.forEach(k => { h = h.replace(new RegExp('(?<![\\w/"=])' + k + '\\b(?![^<]*>)', 'g'), `<span class="kw" title="${esc(k + ' — ' + KW_RULE[k])}">${img('kw_' + k.toLowerCase(), k)}</span>`); });
+  const icons = { Conviction: 'ico_conviction', Fortitude: 'ico_fortitude', Despair: 'ico_despair', Fog: 'ico_fog' };
+  Object.entries(icons).forEach(([w, ic]) => { h = h.replace(new RegExp('(?<![\\w/"=])' + w + '\\b(?![^<]*>)', 'g'), img(ic, w)); });
+  h = h.replace(/(?<![\w\/"=])Resolve\b(?![^<]*>)(?!\s+(Skills?|it|the|this|that|these|those|all|them|any|each|a|an|one|another|your|its|again|twice)\b)/g, img('ico_resolve', 'Resolve'));
+  h = h.replace(/(?<![\w\/"=])(Dice|Die)\b(?![^<]*>)/g, img(dark ? 'ico_die_light' : 'ico_die', 'Dice'));
+  h = h.replace(/(?<![\w\/"=_])[Rr]eroll\b(?![^<]*>)/g, img(dark ? 'ico_reroll_light' : 'ico_reroll', 'Reroll'));
+  h = h.replace(/(?<![\w\/"=_])[Ff]lip\b(?![^<]*>)/g, img(dark ? 'ico_flip_light' : 'ico_flip', 'Flip'));
   return h;
 }
 
 /**
- * A card element. c = { name, kind: 'skill'|'created'|'component', keywords[], slots[], text, art (number or ''),
- *  sacrifice, duration, artFile (override) }
+ * A card element (600×430, like the game). c = { name, kind: 'skill'|'created'|'component'|'rite', keywords[], slots[],
+ *  text, art (number or ''), sacrifice, duration, artFile (override) }
  */
 function cardEl(c) {
+  const rite = c.kind === 'rite';
   const passive = c.slots.length === 0;
-  const frame = c.kind === 'component' ? 'frameT_teal' : c.kind === 'created' ? 'frameT_gold' : 'frameT_navy';
   const el = document.createElement('div');
-  el.className = 'ucard';
-  let h = `<img class="layer" src="art/${frame}.webp" alt="">`;
-  if (c.keywords.length) {
-    h += `<div class="ink" style="background:${KW_COLOR[c.keywords[0]]}"></div>`;
-    c.keywords.slice(0, 3).forEach((k, i) => {
-      h += `<div class="sym" title="${esc(k + ' — ' + KW_RULE[k])}" style="top:${20 + i * 74}px;-webkit-mask-image:url(art/kw_${k.toLowerCase()}.webp);mask-image:url(art/kw_${k.toLowerCase()}.webp)"></div>`;
-    });
-  }
-  h += `<div class="title">${esc(c.name || '(no name)')}</div>`;
+  el.className = 'ucard' + (rite ? ' rite' : '');
+  const strip = rite ? 'kwstrip_unstable' : c.keywords.length ? 'kwstrip_' + c.keywords[0].toLowerCase() : 'kwstrip_plain';
+  let h = `<div class="body"></div><img class="strip" src="art/${strip}.webp" alt="">`;
+  c.keywords.slice(0, 3).forEach((k, i) => {
+    h += `<div class="sym" title="${esc(k + ' — ' + KW_RULE[k])}" style="top:${26 + i * 66}px;-webkit-mask-image:url(art/kw_${k.toLowerCase()}.webp);mask-image:url(art/kw_${k.toLowerCase()}.webp)"></div>`;
+  });
+  h += `<img class="banner" src="art/card_banner.webp" alt=""><div class="title">${esc(c.name || '(no name)')}</div>`;
   const art = c.artFile || (c.art ? `art/skill_${String(c.art).padStart(3, '0')}.webp` : '');
-  if (art) h += `<img class="art" src="${art}" alt="" onerror="this.remove()">`;
-  const t = c.text || '', icons = (t.match(/(Conviction|Fortitude|Resolve|Despair|Fog|Dice|Die)/g) || []).length;
-  let fs = 14;
-  for (let lines = 1; lines <= 3; lines++) fs = Math.max(fs, Math.min(27, 58 / (lines * 1.25), 436 * lines * 0.9 / Math.max(1, (t.length + 3 * icons) * 0.52)));
-  h += `<div class="text" style="font-size:${fs}px">${textHtml(c.text || (passive ? 'No printed effect.' : ''))}</div>`;
-  if (passive) h += `<div class="passive">Passive — always in effect</div>`;
+  h += `<div class="artbox">${art ? `<img class="${rite ? 'sigil' : 'pic'}" src="${art}" alt="" onerror="this.remove()">` : ''}</div><div class="artframe"></div><div class="rule"></div>`;
+  const t = c.text || (passive && !rite ? 'No printed effect.' : '');
+  const icons = (t.match(/\b(Conviction|Fortitude|Resolve|Despair|Fog|Dice|Die|[Rr]eroll|[Ff]lip)\b/g) || []).length + KEYWORDS.filter(k => t.includes(k)).length;
+  const fs = Math.max(14, Math.min(25, Math.sqrt((204 * 184) / Math.max(1, (t.length + 2 * icons) * 0.85))));
+  h += `<div class="text" style="font-size:${fs.toFixed(1)}px"><span>${textHtml(t, rite)}</span></div>`;
+  if (passive) h += `<div class="passive">${rite ? 'RITE · RESOLVED ONCE' : 'PASSIVE'}</div>`;
   else {
-    const small = c.slots.length > 7;
-    h += `<div class="slots${small ? ' small' : ''}">` + c.slots.map(s => `<img class="${s.red ? 'red' : ''}" src="art/${s.face ? 'slot_' + s.face : 'slot_match'}.webp" title="${s.face ? 'Needs a ' + s.face : 'Matching: all these take the same value'}${s.red ? ' (red: optional, pays for the red text)' : ''}" alt="">`).join('') + '</div>';
+    const n = c.slots.length, sz = Math.min(104, (478 - 10 * (n - 1)) / n), two = sz < 62;
+    h += `<div class="slots${two ? ' two' : ''}" style="--sz:${two ? 60 : sz}px">` + c.slots.map(s => `<img class="${s.red ? 'red' : ''}" src="art/${s.face ? 'slot_' + s.face : 'slot_match'}.webp" title="${s.face ? 'Needs a ' + s.face : 'Matching: all these take the same value'}${s.red ? ' (red: optional, pays for the red text)' : ''}" alt="">`).join('') + '</div>';
   }
   const badges = [];
   if (+c.sacrifice > 0) badges.push(`<div class="badge red" title="Sacrifice: forget this many other Skills to gain it"><img src="art/ico_sacrifice.webp" alt="">Sacrifice ${+c.sacrifice}</div>`);
@@ -164,14 +168,14 @@ function foeEl(e) {
     (e.art ? `<img class="portrait" src="art/enemy_${String(e.art).padStart(3, '0')}.webp" alt="" onerror="this.remove()">` : '') +
     `<div class="req">${req.map(f => `<img src="art/${f ? 'slot_' + f : 'slot_match'}.webp" alt="">`).join('') || '<i>No dice requirements</i>'}</div>` +
     `<p><img src="art/ico_conviction.webp" style="width:22px;vertical-align:-5px"> <b>Conviction</b> ${esc(e.conv || 0)}</p>` +
-    `<p><b>Looming Affliction</b><br>${esc(e.aff || '')}</p><p><b>Tribulation</b> (round end)<br>${esc(e.trib || '')}</p>` +
+    `<p><b>Looming Affliction</b><br>${textHtml(e.aff || '')}</p><p><b>Tribulation</b> (round end)<br>${textHtml(e.trib || '')}</p>` +
     `<p style="color:#6b5a44;font-size:13px">Stretch ${esc(e.stretch || '?')}</p>`;
   return el;
 }
 
 function tileEl(t) {
   const el = document.createElement('div');
-  el.className = 'tile';
+  el.className = 'tile' + (t.portrait ? ' portrait' : '');
   el.innerHTML = `<img src="art/${t.icon}.webp" alt="" onerror="this.style.visibility='hidden'"><h3>${esc(t.name || '(no name)')}</h3><div class="kind">${esc(t.kind)}</div><div>${textHtml(t.text || '')}</div>`;
   return el;
 }

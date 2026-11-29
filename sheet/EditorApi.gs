@@ -1,5 +1,5 @@
 /**
- * THE LONG UNMAKING — the link between the Unmaking Editor (web page) and this sheet.
+ * DRAGON'S FAVOR — the link between the Unmaking Editor (web page) and this sheet.
  * Its own file (EditorApi.gs) next to Code.gs. Deploy once: Deploy → New deployment → Web app →
  * Execute as: Me, Who has access: Anyone. Unmaking menu → Editor link and key shows what to paste into the editor.
  * Only someone with both the link and the key can read or change the sheet through it.

@@ -1,4 +1,4 @@
-// The Long Unmaking — content editor. Reads and writes the Google Sheet through its EditorApi web app (like the
+// Dragon's Favor — content editor. Reads and writes the Google Sheet through its EditorApi web app (like the
 // Glimpses editor). Without a link it browses the built-in snapshot and keeps edits in this browser.
 'use strict';
 
@@ -515,7 +515,7 @@ function renderForm() {
 function welcome(form) {
   const w = el('div', 'welcome');
   const linked = !S.local && S.url;
-  w.innerHTML = `<h2>The Long Unmaking</h2>
+  w.innerHTML = `<h2>Dragon's Favor</h2>
     <p>Pick a row on the left to edit it. The preview on the right shows it as the game draws it.</p>
     <p>${linked ? 'Edits save to the sheet by themselves a moment after you stop typing, and mark the row <b>Update</b>.' : '<b>Not linked to the sheet.</b> You\'re browsing the built-in snapshot; edits stay in this browser until you link the sheet (⚙).'}</p>
     <p>When rows are marked Update, ask Claude to <i>implement the sheet</i>: it pulls the sheet, maps any new effects to game rules, runs the tests and marks the rows Good.</p>
@@ -558,24 +558,24 @@ function renderPreview() {
   if (kind === 'skill' || kind === 'created' || kind === 'component' || kind === 'rite') {
     const name = val(rec, 'Name').replace(/\s*\(×\d+\)/, '').replace(/\s*\((Artificier|Devout|Dragon Mage|Fading|Gunslinger|Vendor)\s*\d*\)/, '');
     const c = {
-      name, kind: kind === 'rite' ? 'created' : kind,
+      name, kind,
       keywords: kind === 'skill' ? parseKeywords(val(rec, 'Keyword')) : [],
       slots: parseSlots(val(rec, 'Dice slots')),
       text: cleanText(val(rec, 'Updated effect'), name),
       art: kind === 'skill' ? artNo(rec) : '', sacrifice: val(rec, 'Sacrifice'), duration: val(rec, 'Duration'),
     };
     if (kind === 'rite') c.artFile = `art/${iconFor(rec)}.webp`;
-    { const lit = cardEl(c); lit.classList.add('lit'); stage.appendChild(scaled(lit, 599, 400, _zoom * 1.2)); stage.appendChild(el('div', 'cap', 'Lit: how it glows when you can fill it.')); }
+    { const lit = cardEl(c); lit.classList.add('lit'); stage.appendChild(scaled(lit, 600, 430, _zoom * 1.2)); stage.appendChild(el('div', 'cap', kind === 'rite' ? 'A Rite: offered beside two Skills each round, resolved once when taken.' : 'Lit: how it glows when you can fill it.')); }
     if (c.keywords.length) stage.appendChild(el('div', 'cap', c.keywords.map(k => `<b style="color:${KW_COLOR[k]}">${k}</b> — ${esc(KW_RULE[k])}`).join('<br>')));
     // the same card dimmed, as it looks when you can't fill it
-    if (kind === 'skill') { const dim = cardEl(c); dim.style.filter = 'brightness(.5) drop-shadow(0 10px 20px rgba(0,0,0,.55))'; stage.appendChild(scaled(dim, 599, 400, _zoom * 0.6)); stage.appendChild(el('div', 'cap', 'Dimmed: how it looks when you don\'t have the dice.')); }
+    if (kind === 'skill') { const dim = cardEl(c); dim.style.filter = 'brightness(.5) drop-shadow(0 10px 20px rgba(0,0,0,.55))'; stage.appendChild(scaled(dim, 600, 430, _zoom * 0.6)); stage.appendChild(el('div', 'cap', 'Dimmed: how it looks when you don\'t have the dice.')); }
   } else if (kind === 'enemy') {
     stage.appendChild(foeEl({ name: val(rec, 'Name'), archon: /archon/i.test(val(rec, 'Source')), art: enemyArt(rec), req: val(rec, 'Dice requirements'),
       conv: val(rec, 'Conviction'), aff: val(rec, 'Looming Affliction'), trib: val(rec, 'Tribulation'), stretch: val(rec, 'Stretch') }));
   } else if (kind === 'character') {
-    const img = el('img', 'tarot'); img.src = 'art/' + CHAR_FILE(val(rec, 'Name')).replace('char_', 'charcard_') + '.webp'; img.onerror = () => img.remove();
-    stage.appendChild(img);
-    stage.appendChild(tileEl({ icon: 'ico_die', name: val(rec, 'Name'), kind: `${val(rec, 'Dice')} dice each round · ${val(rec, 'Starting skills')} starting Skills · ${val(rec, 'Max Resolve') || 60} Resolve`, text: cleanText(val(rec, 'Updated ability'), val(rec, 'Name')) }));
+    const cid = CHAR_FILE(val(rec, 'Name')).replace('char_', '');
+    const paths = (window.PATH_CARDS || {})[cid === 'terror' ? 'forsaken' : cid === 'the_waves' ? 'the_wind' : cid] || 4;
+    stage.appendChild(tileEl({ portrait: true, icon: 'char_' + cid, name: val(rec, 'Name'), kind: `${val(rec, 'Dice')} dice each round · ${val(rec, 'Starting skills')} starting Skills · ${val(rec, 'Max Resolve') || 60} Resolve · ${paths} adversaries a stretch, then the Archon`, text: cleanText(val(rec, 'Updated ability'), val(rec, 'Name')) }));
   } else if (kind === 'sanct') {
     stage.appendChild(tileEl({ icon: iconFor(rec), name: val(rec, 'Name'), kind: val(rec, 'Type') + (val(rec, 'Type') === 'Invocation' ? ` · ${val(rec, 'Conviction cost') || 0} Conviction each use` : ''), text: cleanText(val(rec, 'Effect'), '') }));
   } else stage.appendChild(tileEl({ icon: 'ico_skill', name: val(rec, 'Topic'), kind: 'Rule', text: val(rec, 'Proposed rule') }));

@@ -115,28 +115,39 @@ legend { color: var(--gold); padding: 0 6px; font-size: 12.5px; letter-spacing: 
 #stage { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 10px 14px 40px; }
 #stage .cap { color: var(--faint); font-size: 12px; text-align: center; max-width: 520px; }
 
-/* ----- the game card (599×400 like the game's polished frame; scaled) ----- */
-.ucard { position: relative; width: 599px; height: 400px; flex: none; transform-origin: top left; font-family: var(--serif); color: #1e1a17; filter: drop-shadow(0 10px 20px rgba(0,0,0,.55)); }
-.ucard .layer { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ucard .ink { position: absolute; inset: 0; -webkit-mask: url(art/frameT_strip.webp) center / 100% 100% no-repeat; mask: url(art/frameT_strip.webp) center / 100% 100% no-repeat; filter: brightness(1.15); }
-.ucard .sym { position: absolute; left: 27px; width: 66px; height: 66px; background: var(--parch); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
-.ucard .title { position: absolute; left: 160px; top: 21px; width: 392px; height: 44px; display: flex; align-items: center; justify-content: center;
-  font-family: Cinzel, var(--serif); font-size: 26px; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-transform: uppercase; }
-.ucard .art { position: absolute; left: 130px; top: 89px; width: 436px; height: 120px; object-fit: contain; }
-.ucard .text { position: absolute; left: 130px; top: 231px; width: 436px; height: 58px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.12; overflow: hidden; }
-.ucard .text img { height: 1.05em; vertical-align: -0.16em; margin: 0 3px 0 1px; }
-.ucard .text .kw { font-weight: 600; }
-.ucard .slots { position: absolute; left: 120px; top: 312px; width: 456px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.ucard .slots img { width: 62px; height: 62px; }
+/* ----- the game card (600×430 like the game; scaled) ----- */
+.ucard { position: relative; width: 600px; height: 430px; flex: none; transform-origin: top left; font-family: var(--serif); color: #1e1a17; filter: drop-shadow(0 10px 20px rgba(0,0,0,.55)); }
+.ucard .body { position: absolute; inset: 0; border-image: url(art/card_body.webp) 40 fill / 34px stretch; }
+.ucard.rite .body { filter: brightness(.36) saturate(1.4) hue-rotate(-18deg); }
+.ucard .strip { position: absolute; left: 13px; top: 14px; width: 80px; height: 402px; }
+.ucard .sym { position: absolute; left: 23px; width: 60px; height: 60px; background: #f1d9b2; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+.ucard .banner { position: absolute; left: 100px; top: 14px; width: 486px; height: 62px; }
+.ucard .title { position: absolute; left: 132px; top: 16px; width: 422px; height: 58px; display: flex; align-items: center; justify-content: center;
+  font-family: Cinzel, var(--serif); font-weight: 700; font-size: 27px; letter-spacing: .4px; white-space: nowrap; overflow: hidden; text-transform: uppercase; }
+.ucard .artbox { position: absolute; left: 106px; top: 86px; width: 262px; height: 184px; background: #ead3ac; border-radius: 5px; overflow: hidden; display: grid; place-items: center; }
+.ucard .artbox .pic { width: 100%; height: 100%; object-fit: cover; }
+.ucard.rite .artbox { background: radial-gradient(circle, rgba(182,140,255,.5), rgba(182,140,255,0) 65%), #1c1626; }
+.ucard .artbox .sigil { width: 70%; height: 70%; object-fit: contain; filter: brightness(0) invert(1) sepia(.35) hue-rotate(220deg) saturate(2.2) brightness(1.05); }
+.ucard .artframe { position: absolute; left: 100px; top: 80px; width: 274px; height: 196px; border-image: url(art/card_artframe.webp) 70 / 36px stretch; }
+.ucard .rule { position: absolute; left: 375px; top: 96px; width: 1.5px; height: 164px; background: rgba(30,26,23,.18); }
+.ucard .text { position: absolute; left: 380px; top: 86px; width: 204px; height: 184px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.22; overflow: hidden; font-weight: 600; }
+.ucard.rite .text { color: #fff0d5; }
+.ucard .text img.ico { height: 1.3em; vertical-align: -0.3em; margin: 0 1px; }
+.ucard .slots { position: absolute; left: 104px; top: 284px; width: 478px; height: 132px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 10px; }
+.ucard .slots img { width: var(--sz); height: var(--sz); object-fit: contain; }
+.ucard .slots.two { gap: 6px 10px; }
 .ucard .slots img.red { filter: invert(22%) sepia(95%) saturate(4200%) hue-rotate(352deg) brightness(88%); }
-.ucard .slots.small { top: 300px; }
-.ucard .slots.small img { width: 40px; height: 40px; }
-.ucard .passive { position: absolute; left: 124px; top: 326px; width: 450px; text-align: center; font-family: Cinzel, var(--serif); font-size: 19px; color: #48403a; }
-.ucard .badges { position: absolute; left: 132px; top: 92px; display: flex; gap: 6px; }
-.ucard .badge { background: rgba(20,14,11,.86); color: var(--parch); font-family: Cinzel, var(--serif); font-size: 15px; border-radius: 6px; padding: 1px 7px; display: flex; gap: 4px; align-items: center; }
+.ucard .passive { position: absolute; left: 104px; top: 335px; width: 478px; text-align: center; font-family: Cinzel, var(--serif); font-size: 17px; color: #4a4038; }
+.ucard.rite .passive { color: #d9c2ff; }
+.ucard .badges { position: absolute; left: 112px; top: 92px; width: 250px; display: flex; flex-wrap: wrap; gap: 4px; }
+.ucard .badge { background: rgba(20,18,26,.86); color: #fff0d5; font-family: Cinzel, var(--serif); font-size: 15px; border-radius: 6px; padding: 1px 7px; display: flex; gap: 4px; align-items: center; border: 1px solid rgba(196,154,80,.8); }
 .ucard .badge img { width: 19px; height: 19px; }
-.ucard .badge.red { color: #ff8d77; }
-.ucard.lit { filter: drop-shadow(0 0 3px #ffa040) drop-shadow(0 0 14px rgba(255,120,20,.85)); }
+.ucard .badge.red { color: #ff8d77; border-color: rgba(224,69,63,.8); }
+.ucard.lit { filter: drop-shadow(0 0 2px #ffd477) drop-shadow(0 0 9px rgba(255,212,119,.55)) drop-shadow(0 10px 20px rgba(0,0,0,.5)); }
+.ucard.rite.lit { filter: drop-shadow(0 0 2px #c9a6ff) drop-shadow(0 0 9px rgba(201,166,255,.55)) drop-shadow(0 10px 20px rgba(0,0,0,.5)); }
+.tile .kind, .foe p { line-height: 1.35; }
+.tile img.ico, .foe img.ico { height: 1.3em; vertical-align: -0.3em; width: auto; margin: 0 1px; }
+.tile.portrait > img:first-child { width: 100%; height: auto; border-radius: 6px; }
 
 /* adversary / character / tile previews */
 .foe { width: 360px; background: var(--parch); color: #1e1a17; border-radius: 12px; padding: 16px 18px 18px; font-family: var(--serif); box-shadow: 0 10px 28px rgba(0,0,0,.5); border: 6px double #3a2a20; }
