@@ -194,7 +194,8 @@ const KIND_RULES = {
   enemy: ['Commit dice to its requirements and Conviction to its total; it is unmade the moment all are met (no hit points).',
     'Looming Affliction applies only while it is the adversary in front of you.',
     'Tribulation: at the end of each round it still stands, you suffer that much Despair (scaled by difficulty: Tuned ×0.35, Gentle ×0.25). Fortitude absorbs Despair first.',
-    'Adversaries come in a random order; each stretch ends with its Archon.'],
+    'Any adversary can appear in any stretch (the Stretch column is ignored), in a random order, each once per journey; each stretch ends with a random Archon.',
+    'Later stretches buff it: per stretch past the first, +1 die requirement (another of a face it already asks for; one more matching die if all match; any face if it asks for none), +1 Conviction and +1 Despair at round end (added to the base of scaling Tribulations too).'],
   character: ['Each stretch brings as many adversaries as this character\'s Path cards, then the Archon.'],
 };
 
@@ -237,11 +238,11 @@ function clarifyBox(rec) {
   if (kind === 'character') {
     const cid = CHAR_FILE(val(rec, 'Name')).replace('char_', '');
     const paths = (window.PATH_CARDS || {})[cid === 'terror' ? 'forsaken' : cid === 'the_waves' ? 'the_wind' : cid] || 4;
-    li(`<b>${paths} Path cards</b> → ${paths} adversaries in each of the three stretches, then the stretch's Archon.`);
+    li(`<b>${paths} Path cards</b> → ${paths} adversaries in each of the three stretches, then an Archon.`);
     li('Starts with three Invocations: the Empty Palm and two more at random.');
     li('The ability itself is played by the game\'s own code for this character (see the Inspector in the game for notes).');
   }
-  if (kind === 'enemy' && /archon/i.test(val(rec, 'Source'))) li('<b>Archon</b> — always the last adversary of its stretch; unmaking the third Archon wins the journey (survive to the end of that round).');
+  if (kind === 'enemy' && /archon/i.test(val(rec, 'Source'))) li('<b>Archon</b> — always the last adversary of a stretch (a random Archon, any stretch); unmaking the third Archon wins the journey (survive to the end of that round).');
 
   if (!items.length) return null;
   const d = document.createElement('details');
