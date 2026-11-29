@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Long Unmaking — Editor</title>
+<link rel="icon" href="art/kw_seance.webp">
+<script>
+  // always the newest editor (the web host keeps old copies for a while otherwise)
+  (function () {
+    var v = Date.now();
+    document.write('<link rel="stylesheet" href="editor.css?v=' + v + '">');
+    ['sheet_link.js', 'editor_data.js', 'render.js', 'editor.js'].forEach(function (f) { document.write('<script src="' + f + '?v=' + v + '" onerror="void 0"><\/script>'); });
+  })();
+</script>
+</head>
+<body>
+<header id="top">
+  <div class="brand">THE LONG UNMAKING <span>editor</span></div>
+  <nav id="tabs"></nav>
+  <div id="hud">
+    <span id="conn">Not linked</span>
+    <button class="btn" id="reload" title="Load everything fresh from the sheet (unsaved changes are kept)">⟳ Reload</button>
+    <button class="btn primary" id="saveAll" title="Changes save by themselves a moment after you stop typing (Ctrl+S saves now)" disabled>All saved ✓</button>
+    <button class="btn icon" id="settings" title="Link to the sheet">⚙</button>
+  </div>
+</header>
+<main>
+  <aside id="catalogue">
+    <div class="cat-head">
+      <input id="search" type="text" placeholder="Search…  (Ctrl+F)" autocomplete="off">
+      <button class="btn" id="newItem" title="Make a new row">+ New</button>
+    </div>
+    <div id="filters"></div>
+    <div id="list"></div>
+  </aside>
+  <section id="form"></section>
+  <section id="preview">
+    <div class="pv-label">Preview<span><button class="btn small" id="zoomOut" title="Smaller">−</button> <button class="btn small" id="zoomIn" title="Bigger">+</button></span></div>
+    <div id="stage"></div>
+  </section>
+</main>
+<div id="toast"></div>
+<dialog id="setup">
+  <h3>Link the Unmaking sheet</h3>
+  <ol>
+    <li>In the Google Sheet: <b>Unmaking → Editor link and key</b>.</li>
+    <li>Paste both here and press <b>Link</b>. Your browser remembers them.</li>
+  </ol>
+  <div class="f"><label>Link</label><input type="text" id="setUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></div>
+  <div class="f"><label>Key</label><input type="text" id="setKey" autocomplete="off"></div>
+  <div class="msg" id="setMsg"></div>
+  <div class="actions"><button class="btn" id="setLocal" title="Browse and preview the built-in snapshot; edits stay in this browser">Browse without a sheet</button><button class="btn" id="setClose">Close</button><button class="btn primary" id="setTest">Link</button></div>
+</dialog>
+<dialog id="artPick"><h3>Choose a picture</h3><div id="artGrid"></div><div class="actions"><button class="btn" id="artClose">Close</button></div></dialog>
+</body>
+</html>
