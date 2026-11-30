@@ -136,6 +136,7 @@ legend { color: var(--gold); padding: 0 6px; font-size: 12.5px; letter-spacing: 
 .ucard .slots { position: absolute; left: 104px; top: 284px; width: 478px; height: 132px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 10px; }
 .ucard .slots img { width: var(--sz); height: var(--sz); object-fit: contain; }
 .ucard .slots.two { gap: 6px 10px; }
+.ucard .redtext img { filter: brightness(0) invert(22%) sepia(95%) saturate(4200%) hue-rotate(352deg) brightness(88%); }
 .ucard .slots img.red { filter: invert(22%) sepia(95%) saturate(4200%) hue-rotate(352deg) brightness(88%); }
 .ucard .passive { position: absolute; left: 104px; top: 335px; width: 478px; text-align: center; font-family: Cinzel, var(--serif); font-size: 17px; color: #4a4038; }
 .ucard.rite .passive { color: #d9c2ff; }
