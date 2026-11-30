@@ -23,7 +23,7 @@ const KW_RULE = {
   Rhythm: 'Filled as your 4th+ Skill this round: its blue text resolves too.',
   Concoction: 'While you have one, you hold an Exotic Brew that resolves all Concoctions.',
   Catalyst: 'A die counts down on it each round end; at 0 its red text wakes.',
-  Brew: 'At the end of each round, place a Fog here.',
+  Brew: 'At the end of each round, place a Fog here. The Fog is cleared when a new stretch begins.',
   Fusion: 'When gained, may stack with another Fusion; the top resolves twice.',
   Bond: 'Placed beneath another Skill: adds its dice to that cost and resolves with it.',
   Shroud: 'When gained, forget any number of Skills for a Fog each.',
