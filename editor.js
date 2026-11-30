@@ -89,7 +89,7 @@ function setVal(ref, h, v) {
   S.drafts[ref].values[h] = v;
   saveStore();
   updateHud(); refreshListItem(ref); renderPreview();
-  const f = document.querySelector(`[data-h="${CSS.escape(h)}"]`);
+  const f = document.querySelector(`[data-ref="${CSS.escape(ref)}"][data-h="${CSS.escape(h)}"]`) || document.querySelector(`[data-h="${CSS.escape(h)}"]`);
   if (f) f.closest('.f')?.classList.toggle('changed', String(v) !== String(rec.base[h] ?? ''));
   if (!S.local) scheduleAutoSave();
 }
@@ -341,7 +341,7 @@ function field(rec, h, label, opt = {}) {
     if (opt.number) input.min = 0;
     input.oninput = () => setVal(rec.ref, h, input.value);
   }
-  input.dataset.h = h;
+  input.dataset.h = h; input.dataset.ref = rec.ref;
   box.appendChild(input);
   if (opt.hint) box.appendChild(el('div', 'hint', opt.hint));
   return box;
@@ -426,6 +426,48 @@ function effectField(rec, h = 'Updated effect', label = 'Effect (what the card d
   box.appendChild(bar);
   return box;
 }
+/** A character's own cards (stances, contraptions, wares...): the ones its game line lists, and any whose name
+ *  ends "(Character N)". Each is edited right here (it saves to the Character components tab). */
+function charComponents(rec) {
+  const name = val(rec, 'Name'), short = name.replace(/^The\s+/i, '').toLowerCase();
+  const line = (window.UNMAKING_EFFECTS || {})[gameIdFor(rec)] || '';
+  const listed = ((/components:\s*([^|]*)/.exec(line) || [])[1] || '').split(',').map(x => x.trim()).filter(Boolean);
+  // cards they turn into: a Lycanthropy card's front, the Pilgrim's later Dunes
+  listed.slice().forEach(x => { if (x.endsWith('_card_back')) listed.push(x.replace('_card_back', '')); });
+  if (listed.includes('CP-first_dune')) listed.push('CP-second_dune', 'CP-third_dune', 'CP-world_shrine');
+  return records('Character components').filter(c => {
+    const n = val(c, 'Name'), m = /\(([^)]*?)\s*\d*\)\s*$/.exec(n);
+    return listed.includes(gameIdFor(c)) || (m && m[1].trim().toLowerCase().replace(/^the\s+/, '') === short);
+  });
+}
+function charSkillsSection(form, rec) {
+  const f = fieldset(form, 'Character skills');
+  const cards = charComponents(rec);
+  if (!cards.length) f.appendChild(el('div', 'hint', 'This character has no cards of its own.'));
+  cards.forEach(c => {
+    const box = el('div', 'charskill');
+    const head = el('div', 'charskill-head');
+    head.appendChild(el('b', null, esc(val(c, 'Name') || 'New card')));
+    const open = el('button', 'btn small', 'Open in Components');
+    open.onclick = () => { S.tab = 'Character components'; S.chips = {}; S.ref = c.ref; saveStore(); renderAll(); select(c.ref); };
+    head.appendChild(open);
+    box.appendChild(head);
+    box.appendChild(field(c, 'Name'));
+    if (H('Character components', 'Dice slots') >= 0) box.appendChild(slotsField(c));
+    box.appendChild(effectField(c));
+    f.appendChild(box);
+  });
+  const add = el('button', 'btn small', '+ Add a card for this character');
+  add.onclick = () => {
+    const ref = 'Character components#new' + Date.now();
+    const n = cards.length + 1, who = val(rec, 'Name').replace(/^The\s+/i, '');
+    S.drafts[ref] = { tab: 'Character components', row: 0, match: null, values: { Name: `New Card (${who} ${n})`, 'Dice slots': '', 'Updated effect': '', Status: 'Update' } };
+    saveStore(); renderForm(); updateHud();
+    if (!S.local) scheduleAutoSave();
+  };
+  f.appendChild(add);
+  f.appendChild(el('div', 'hint', 'A new card is saved to the sheet; tell Claude to give it to the character in the game.'));
+}
 function readOnly(parent, label, text) { if (!text) return; const b = el('div', 'f'); b.appendChild(el('label', null, esc(label))); b.appendChild(el('div', 'ro', esc(text))); parent.appendChild(b); }
 
 function gameIdFor(rec) {
@@ -466,6 +508,11 @@ function renderForm() {
     meta.appendChild(rv);
   }
   form.appendChild(meta);
+  if (cfg.kind === 'character') {
+    const u = fieldset(form, 'Unlock');
+    if (H(rec.tab, 'Unlock condition') >= 0) u.appendChild(field(rec, 'Unlock condition', 'Unlock condition', { long: true, rows: 2, hint: 'How the player unlocks this character (blank = available from the start).' }));
+    else u.appendChild(el('div', 'hint', 'Add an "Unlock condition" column to the Characters tab of the sheet, then reload.'));
+  }
   const top = fieldset(form, 'Row');
   top.appendChild(statusField(rec));
   const mb = mappingBox(rec); if (mb) top.appendChild(mb);
@@ -505,6 +552,7 @@ function renderForm() {
     r3.appendChild(field(rec, 'Max Resolve', 'Max Resolve', { number: true }));
     f.appendChild(r3);
     f.appendChild(effectField(rec, 'Updated ability', 'Ability'));
+    charSkillsSection(form, rec);
     const o = fieldset(form, 'Original');
     readOnly(o, 'Original text', val(rec, 'Original text')); readOnly(o, 'Original stats', val(rec, 'Original stats'));
   } else if (cfg.kind === 'enemy') {

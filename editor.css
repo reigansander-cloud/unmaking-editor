@@ -70,6 +70,8 @@ main { display: grid; grid-template-columns: 300px minmax(380px, 1fr) minmax(440
 #form h2 { font-family: Cinzel, var(--serif); color: var(--gold); margin: 0 0 4px; font-size: 22px; letter-spacing: .5px; }
 #form .meta { color: var(--faint); font-size: 12px; margin-bottom: 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 fieldset { border: 1px solid var(--line); border-radius: 9px; margin: 0 0 14px; padding: 10px 12px 12px; background: var(--panel); }
+.charskill { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 0 0 10px; background: rgba(255,255,255,.02); }
+.charskill-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; color: var(--gold); }
 legend { color: var(--gold); padding: 0 6px; font-size: 12.5px; letter-spacing: .5px; text-transform: uppercase; }
 .f { display: flex; flex-direction: column; gap: 3px; margin-bottom: 9px; }
 .f label { font-size: 12px; color: var(--dim); }
