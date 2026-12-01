@@ -28,7 +28,7 @@ const KW_RULE = {
   Bond: 'Placed beneath another Skill: adds its dice to that cost and resolves with it.',
   Shroud: 'When gained, forget any number of Skills for a Fog each.',
   Phantom: 'Forgotten after it resolves, or at round end.',
-  Lifeless: 'One fewer die to fill per Skill forgotten this round (at least one).',
+  Lifeless: 'Whenever you forget a Skill, a star falls into an empty slot here. A star fills any slot (a matching one too, without fixing the number). If the stars fill it, it resolves. Stars clear at round end.',
   Seance: 'Forget this any time to flip any number of dice.',
   Agony: 'As it is filled, lose 1 Resolve.',
   Grimoire: 'When gained, also gain a Tome.',
