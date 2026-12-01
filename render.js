@@ -20,7 +20,7 @@ const KW_RULE = {
   Story: 'May also fill its red slots (paid together) to resolve its red text.',
   Harmony: 'Resolves again for each other Harmony Skill you have (at most 3 more).',
   Melody: 'When gained: this round and next, gain a Die whenever you fill a Skill.',
-  Rhythm: 'Filled as your 4th+ Skill this round: its blue text resolves too.',
+  Rhythm: 'Filled as your 4th+ Skill this round: its red text resolves too.',
   Concoction: 'While you have one, you hold an Exotic Brew that resolves all Concoctions.',
   Catalyst: 'A die counts down on it each round end; at 0 its red text wakes.',
   Brew: 'At the end of each round, place a Fog here. The Fog is cleared when a new stretch begins.',
@@ -86,7 +86,9 @@ function cleanText(raw, name) {
   // unless the line before runs on; a new sentence is a new line too
   const FRESH = /^((Gain|Reroll|Flip|Forget|Lose|Suffer|Heal|Clear|Place|Remove|Resolve|Double|Set|Choose|Once|Each|Every|When|Whenever|If|At|After|On|This|Next|You|Your|Don't|Cannot|Track|Then)\b|\d[-–\d]*:)/;
   const RUNON = /(\b(and|or|to|a|an|the|of|then|if|for|per|your|that|this|with|when|on|in|at|may|immediately|freely|filled|another|other|any|all|last)|[,:])$/i;
-  t = lines.map(l => l.replace(/\s+/g, ' ').trim()).reduce((acc, l, i) => i === 0 ? l : acc + (FRESH.test(l) && !RUNON.test(acc.trimEnd()) ? '\n' : ' ') + l, '');
+  // a list of choices ("-gain a Die   -Flip a die"): each option on its own line, as a bullet (as in the game)
+  lines = lines.flatMap(l => l.split(/\s{2,}(?=-)/)).map(l => l.replace(/^\s*-\s*/, '• ')).filter(l => l.trim());
+  t = lines.map(l => l.replace(/\s+/g, ' ').trim()).reduce((acc, l, i) => i === 0 ? l : acc + ((l.startsWith('• ') || FRESH.test(l)) && !(RUNON.test(acc.trimEnd()) && !l.startsWith('• ')) ? '\n' : ' ') + l, '');
   t = t.replace(/([.!])\s+(?=[A-Z])/g, '$1\n').replace(/[ \t]+/g, ' ').trim();
   // red text starts its own line (as in the game)
   t = t.replace(/(\S)[ \t]*\{red:/g, '$1\n{red:');

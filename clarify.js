@@ -156,7 +156,7 @@ function opWords(o) {
 
 const SECTION_LABEL = {
   '': 'When filled', 'red+': 'Red text — also resolves if its red slots are paid', 'red=': 'Red text — replaces the rest if its red slots are paid',
-  'blue+': 'Blue text — also resolves when filled as your 4th or later Skill this round (Rhythm)', 'blue=': 'Blue text — replaces the rest when filled as your 4th or later Skill this round',
+  'blue+': 'Red text (Rhythm) — also resolves when filled as your 4th or later Skill this round', 'blue=': 'Red text (Rhythm) — replaces the rest when filled as your 4th or later Skill this round',
   gain: 'When gained', act: 'Its button (once each round)', act2: 'Second step (once each round)', start: 'At the start of each round', end: 'At the end of each round',
   forgotten: 'When forgotten', enter: 'When you enter this stance', exit: 'When you leave this stance',
   onfill: 'Whenever you fill a Skill', onforget: 'Whenever you forget one of your other Skills', onlose: 'Whenever you lose Resolve',
