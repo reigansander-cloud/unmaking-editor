@@ -19,6 +19,7 @@ function splitTop(s, sep) {
 
 const KW_NAMES = ['Chord', 'Story', 'Harmony', 'Melody', 'Rhythm', 'Concoction', 'Catalyst', 'Brew', 'Fusion', 'Bond',
   'Shroud', 'Phantom', 'Lifeless', 'Seance', 'Agony', 'Grimoire', 'Refound', 'Ritual', 'Rune', 'Bountiful', 'Patient', 'Unstable'];
+(window.UNMAKING_KEYWORDS || []).forEach(k => { if (!KW_NAMES.includes(k.name)) KW_NAMES.push(k.name); });   // (the game's newer keywords too)
 
 /** An amount token → words ("fog" → "the Fog on this card"). */
 function amountWords(a) {

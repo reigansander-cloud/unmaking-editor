@@ -40,6 +40,15 @@ const KW_RULE = {
   Unstable: 'Two faces; turns over at each round end.',
 };
 
+// the keywords the game has added since (the Discipline Expansion's…): their names, pigments and rules come from the
+// game with the editor's data (UNMAKING_KEYWORDS, UNMAKING_RULES), so they appear as options as soon as it is rebuilt
+(window.UNMAKING_KEYWORDS || []).forEach(k => {
+  if (!KEYWORDS.includes(k.name)) KEYWORDS.push(k.name);
+  if (!KW_COLOR[k.name]) KW_COLOR[k.name] = k.color;
+  const rule = ((window.UNMAKING_RULES && window.UNMAKING_RULES.kw) || {})[k.name];
+  if (!KW_RULE[k.name]) KW_RULE[k.name] = rule ? rule.replace(new RegExp('^' + k.name + '\\s*[—-]\\s*'), '') : '';
+});
+
 /** "Story (red banjo) – bottom corner" → ['Story'] (inline mentions don't count, like the game). */
 function parseKeywords(raw) {
   const r = String(raw || '').trim();
