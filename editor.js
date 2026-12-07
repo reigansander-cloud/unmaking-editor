@@ -17,7 +17,7 @@ const TABS = {
   'Rules': { label: 'Rules', id: 'Topic', title: 'Topic', kind: 'rule' },
 };
 const STATUS_COLOR = { Good: 'var(--s-good)', Update: 'var(--s-update)', Delete: 'var(--s-delete)', Idea: 'var(--s-idea)', Review: 'var(--s-review)', New: 'var(--s-new)', Converted: 'var(--s-good)' };
-const FAMILY_PREFIX = { Inspiration: 'IN', Ingenuity: 'IG', Sorrow: 'SO', Prophecy: 'PR', New: 'NW' };
+const FAMILY_PREFIX = { Inspiration: 'IN', Ingenuity: 'IG', Sorrow: 'SO', Prophecy: 'PR', Transcendence: 'TR', New: 'NW' };
 const CHAR_FILE = n => 'char_' + n.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').replace(/^the_fading$/, 'fading');
 
 const S = {
@@ -473,6 +473,8 @@ function readOnly(parent, label, text) { if (!text) return; const b = el('div', 
 function gameIdFor(rec) {
   const kind = TABS[rec.tab].kind, name = val(rec, 'Name');
   const slug = s => s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  // (the Discipline Expansion's cards keep their own IDs in the game: PE-, PF-, DV-, TR-)
+  if (kind === 'skill' && /^(PE|PF|DV|TR)-d+$/.test(val(rec, 'ID').trim())) return val(rec, 'ID').trim();
   if (kind === 'skill') { const fam = FAMILY_PREFIX[val(rec, 'Source family')] || 'SK'; return fam + '-' + (val(rec, 'ID').match(/\d+/) || ['0'])[0].padStart(3, '0'); }
   if (kind === 'created') return 'CR-' + slug(name);
   if (kind === 'component') return 'CP-' + slug(name.replace(/\s*\(×\d+\)/, ''));
@@ -526,7 +528,7 @@ function renderForm() {
     const f = fieldset(form, 'Card');
     const r2 = el('div', 'row2'); r2.appendChild(field(rec, 'Name')); r2.appendChild(field(rec, 'ID', 'ID', { hint: 'Keep IDs unique within a family.' })); f.appendChild(r2);
     const r3 = el('div', 'row3');
-    r3.appendChild(field(rec, 'Source family', 'Family', { options: ['Inspiration', 'Ingenuity', 'Sorrow', 'Prophecy', 'New'] }));
+    r3.appendChild(field(rec, 'Source family', 'Family', { options: ['Inspiration', 'Ingenuity', 'Sorrow', 'Prophecy', 'Transcendence', 'New'] }));
     r3.appendChild(field(rec, 'Sacrifice', 'Sacrifice', { number: true, hint: 'Skills to forget to gain it' }));
     r3.appendChild(field(rec, 'Duration', 'Duration', { number: true, hint: 'Rounds it lasts (blank = for good)' }));
     f.appendChild(r3);
