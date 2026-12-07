@@ -99,6 +99,7 @@ function onOpen() {
     .addItem('Editor link and key', 'showEditorLink')
     .addSeparator()
     .addItem('Mark all rows on this tab Good', 'markTabGood')
+    .addItem('Remove Delete rows (every tab)', 'removeDeleteRows')
     .addItem('Change the editor key', 'resetEditorKey')
     .addToUi();
 }
@@ -169,4 +170,23 @@ function markTabGood() {
   var rg = sh.getRange(2, col['Status'], sh.getLastRow() - 1, 1);
   var v = rg.getValues().map(function (r) { return [r[0] === 'Delete' || r[0] === 'Idea' ? r[0] : 'Good']; });
   rg.setValues(v);
+}
+
+/** Removes every row marked Delete, on every content tab (bottom up, so the rows above keep their place). */
+function removeDeleteRows() {
+  var ss = ss_(), gone = [];
+  CONTENT_TABS.forEach(function (name) {
+    var sh = ss.getSheetByName(name);
+    if (!sh || sh.getLastRow() < 2) return;
+    var col = headerMap_(sh);
+    if (!col['Status']) return;
+    var st = sh.getRange(2, col['Status'], sh.getLastRow() - 1, 1).getValues();
+    var n = 0;
+    for (var i = st.length - 1; i >= 0; i--) if (String(st[i][0]).trim() === 'Delete') { sh.deleteRow(i + 2); n++; }
+    if (n) gone.push(name + ': ' + n);
+  });
+  var msg = gone.length ? 'Removed ' + gone.join(', ') : 'No rows were marked Delete.';
+  Logger.log(msg);
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) {}
+  return msg;
 }
