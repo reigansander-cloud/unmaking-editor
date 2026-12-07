@@ -100,6 +100,7 @@ function onOpen() {
     .addSeparator()
     .addItem('Mark all rows on this tab Good', 'markTabGood')
     .addItem('Remove Delete rows (every tab)', 'removeDeleteRows')
+    .addItem('Add the Clarification column', 'addClarificationColumn')
     .addItem('Change the editor key', 'resetEditorKey')
     .addToUi();
 }
@@ -188,5 +189,21 @@ function removeDeleteRows() {
   var msg = gone.length ? 'Removed ' + gone.join(', ') : 'No rows were marked Delete.';
   Logger.log(msg);
   try { SpreadsheetApp.getUi().alert(msg); } catch (e) {}
+  return msg;
+}
+
+/** Gives every content tab a "Clarification" column (at the end), where the editor saves your own notes on how a row
+ *  should work. Safe to run twice. */
+function addClarificationColumn() {
+  var ss = ss_(), added = [];
+  CONTENT_TABS.forEach(function (name) {
+    var sh = ss.getSheetByName(name);
+    if (!sh || sh.getLastColumn() < 1) return;
+    if (headerMap_(sh)['Clarification']) return;
+    sh.getRange(1, sh.getLastColumn() + 1).setValue('Clarification');
+    added.push(name);
+  });
+  var msg = added.length ? 'Clarification column added to ' + added.join(', ') : 'Every tab already has a Clarification column.';
+  Logger.log(msg);
   return msg;
 }

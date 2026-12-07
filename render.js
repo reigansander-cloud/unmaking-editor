@@ -30,7 +30,7 @@ const KW_RULE = {
   Phantom: 'Forgotten after it resolves, or at round end.',
   Lifeless: 'Whenever you forget a Skill, a star falls into an empty slot here. A star fills any slot (a matching one too, without fixing the number). If the stars fill it, it resolves. Stars clear at round end.',
   Seance: 'Forget this any time to flip any number of dice.',
-  Agony: 'As it is filled, lose 1 Resolve.',
+  Agony: 'As it is filled, suffer 1 Despair (Fortitude blocks it).',
   Grimoire: 'When gained, also gain a Tome.',
   Refound: 'Dice may be placed a few at a time across rounds; resolves when full.',
   Ritual: 'Up to 4 fills a round; the nth fill resolves n times.',

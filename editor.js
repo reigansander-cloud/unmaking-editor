@@ -517,6 +517,10 @@ function renderForm() {
   top.appendChild(statusField(rec));
   const mb = mappingBox(rec); if (mb) top.appendChild(mb);
   const cb = clarifyBox(rec); if (cb) top.appendChild(cb);
+  // your own clarification: how it should work wherever the card's words could be read more than one way (saved to
+  // the sheet's Clarification column; the game is built to follow it)
+  if (H(rec.tab, 'Clarification') >= 0) top.appendChild(field(rec, 'Clarification', 'Your clarification', { long: true, rows: 3, hint: 'How this should work where the text could be read more than one way. Saving marks the row Update, so it gets put in the game.' }));
+  else top.appendChild(el('div', 'hint', 'Add a "Clarification" column to the ' + esc(rec.tab) + ' tab of the sheet, then reload, to type clarifications here.'));
   const h = rec.tab;
   if (cfg.kind === 'skill') {
     const f = fieldset(form, 'Card');
