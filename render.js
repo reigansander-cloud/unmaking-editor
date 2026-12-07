@@ -133,7 +133,9 @@ function cardEl(c) {
   const strip = rite ? 'kwstrip_unstable' : c.keywords.length ? 'kwstrip_' + c.keywords[0].toLowerCase() : 'kwstrip_plain';
   let h = bare ? '<div class="body"></div>' : `<div class="body"></div><img class="strip" src="art/${strip}.webp" alt="">`;
   if (!bare) c.keywords.slice(0, 3).forEach((k, i) => {
-    h += `<div class="sym" title="${esc(k + ' — ' + KW_RULE[k])}" style="top:${26 + i * 66}px;-webkit-mask-image:url(art/kw_${k.toLowerCase()}.webp);mask-image:url(art/kw_${k.toLowerCase()}.webp)"></div>`;
+    // (a bold cut of the symbol, where there is one: fine strokes thin away on the strip, as in the game)
+    const sym = 'kw_' + k.toLowerCase() + ((window.UNMAKING_SHELF_SYMS || []).includes(k.toLowerCase()) ? '_shelf' : '');
+    h += `<div class="sym" title="${esc(k + ' — ' + KW_RULE[k])}" style="top:${26 + i * 66}px;-webkit-mask-image:url(art/${sym}.webp);mask-image:url(art/${sym}.webp)"></div>`;
   });
   h += `<img class="banner" src="art/card_banner.webp" alt=""><div class="title">${esc(c.name || '(no name)')}</div>`;
   const art = c.artFile || (c.art ? `art/skill_${String(c.art).padStart(3, '0')}.webp` : '');
