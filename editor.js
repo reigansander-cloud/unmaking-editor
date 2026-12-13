@@ -363,18 +363,22 @@ function statusField(rec) {
 }
 function keywordField(rec) {
   const box = el('div', 'f');
-  box.appendChild(el('label', null, 'Keyword (click to set; the card\'s ink takes its colour)'));
+  box.appendChild(el('label', null, 'Keywords (click to add or remove; a Skill can have several; the first sets the card\'s ink)'));
   const cur = parseKeywords(val(rec, 'Keyword'));
   const grid = el('div', 'kw-pick');
   ['none', ...KEYWORDS].forEach(k => {
     const on = k === 'none' ? cur.length === 0 : cur.includes(k);
     const b = el('button', on ? 'on' : '', (k === 'none' ? '' : `<span class="sym" style="background:${KW_COLOR[k]};-webkit-mask-image:url(art/kw_${k.toLowerCase()}.webp);mask-image:url(art/kw_${k.toLowerCase()}.webp)"></span>`) + k);
     if (k !== 'none') b.title = KW_RULE[k];
-    b.onclick = () => { setVal(rec.ref, 'Keyword', k === 'none' ? '' : k); renderForm(); };
+    b.onclick = () => {
+      // toggling: none clears them all; any other adds or removes that one (kept in the order chosen)
+      let next = k === 'none' ? [] : cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k];
+      setVal(rec.ref, 'Keyword', next.join(', ')); renderForm();
+    };
     grid.appendChild(b);
   });
   box.appendChild(grid);
-  if (val(rec, 'Keyword') && !KEYWORDS.includes(val(rec, 'Keyword'))) box.appendChild(el('div', 'hint', 'As written in the sheet: ' + esc(val(rec, 'Keyword'))));
+  if (val(rec, 'Keyword') && cur.join(', ') !== val(rec, 'Keyword').trim()) box.appendChild(el('div', 'hint', 'As written in the sheet: ' + esc(val(rec, 'Keyword'))));
   return box;
 }
 let _red = false;
