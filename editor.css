@@ -203,3 +203,32 @@ dialog .msg.ok { color: var(--good); } dialog .msg.bad { color: var(--bad); }
 .ucard.bare .text { left: 342px; width: 242px; }
 .ucard.bare .slots, .ucard.bare .passive { left: 18px; width: 564px; }
 .ucard.bare .badges { left: 26px; width: 298px; }
+
+/* ----- Run stats page ----- */
+#runstats { display: none; position: fixed; left: 0; right: 0; top: 56px; bottom: 0; overflow: auto; padding: 14px 18px 40px; background: var(--bg, #15121a); z-index: 20; }
+body.rs-on main { visibility: hidden; }
+#tabs button.runstats-tab { margin-left: 14px; border-left: 1px solid rgba(255,255,255,.15); }
+.rs-bar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 12px; }
+.rs-bar b { font-size: 18px; }
+.rs-bar label { display: flex; gap: 6px; align-items: center; opacity: .9; }
+.rs-note { opacity: .7; }
+.rs-sum { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.rs-sum div { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 8px 14px; min-width: 110px; opacity: .9; }
+.rs-sum span { display: block; font-size: 22px; font-weight: 700; }
+.rs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 14px; }
+.rs-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.rs-card.rs-wide { margin-top: 14px; }
+.rs-card h3 { margin: 0 0 8px; font-size: 15px; }
+.rs-card h3 span { opacity: .5; font-weight: 400; margin-left: 6px; }
+.rs-scroll { max-height: 420px; overflow: auto; }
+.rs-card table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.rs-card th { position: sticky; top: 0; background: #241f2b; text-align: left; padding: 5px 8px; cursor: pointer; white-space: nowrap; user-select: none; }
+.rs-card th.desc::after { content: ' ▾'; } .rs-card th.asc::after { content: ' ▴'; }
+.rs-card td { padding: 4px 8px; border-top: 1px solid rgba(255,255,255,.06); }
+.rs-card tr:hover td { background: rgba(255,255,255,.04); }
+.rs-empty { opacity: .6; font-style: italic; }
+.rs-card details { border-top: 1px solid rgba(255,255,255,.06); padding: 4px 0; }
+.rs-card summary { cursor: pointer; font-size: 13px; }
+.rs-card pre { white-space: pre-wrap; font-size: 11px; max-height: 300px; overflow: auto; opacity: .85; }
+.rs-bar select, .rs-bar input { background: #241f2b; color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: 5px; padding: 3px 6px; }
+.rs-grid .rs-full { grid-column: 1 / -1; }

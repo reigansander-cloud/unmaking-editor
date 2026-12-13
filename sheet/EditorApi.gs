@@ -5,7 +5,10 @@
  * Only someone with both the link and the key can read or change the sheet through it.
  *
  * GET  ?key=K  → every content tab (headers + rows as displayed)
+ * GET  ?key=K&runs=1 → the Runs tab (run stats sent by the game), for the editor's Run stats page
  * POST {key, edits:[{tab, row, match:{column, value}, values:{header: text}, status}]}
+ * POST {runReport:{...}, token}  (no key) → one row added to the Runs tab. This is all the game can do here: it can't
+ *      read or change anything, and the content tabs can't be reached this way.
  *      row 0 = a new row at the bottom. match makes sure the row still holds the same thing (rows move when
  *      someone sorts or inserts); if not, the row is found by match. Saving marks the row Update
  *      (Idea and Delete rows keep theirs) unless a status is given.
@@ -53,6 +56,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   if (String(p.key || '') !== editorKey_()) return out_({ ok: false, error: 'That key is wrong. Unmaking menu → Editor link and key shows the right one.' });
   var ss = ss_();
+  if (p.runs) { var rs = ss.getSheetByName(RUNS_TAB); return out_({ ok: true, runs: rs ? tab_(rs) : { headers: [], rows: [] }, at: new Date().toISOString() }); }
   var tabs = {};
   EDITOR_TABS.forEach(function (name) { var sh = ss.getSheetByName(name); if (sh) tabs[name] = tab_(sh); });
   return out_({ ok: true, tabs: tabs, sheet: ss.getName(), at: new Date().toISOString() });
@@ -61,6 +65,7 @@ function doGet(e) {
 function doPost(e) {
   var body;
   try { body = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'Could not read what the editor sent.' }); }
+  if (body && body.runReport) return addRun_(body);   // (from the game: no key needed, and it can only add a row to Runs)
   if (String(body.key || '') !== editorKey_()) return out_({ ok: false, error: 'That key is wrong.' });
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -112,4 +117,28 @@ function apply_(ss, edit) {
     else if (cur !== 'Idea' && cur !== 'Delete') st.setValue('Update');
   }
   return { ok: true, tab: edit.tab, ref: edit.ref, row: row, cells: sh.getRange(row, 1, 1, sh.getLastColumn()).getDisplayValues()[0] };
+}
+
+// ---------------------------------------------------------------- run stats (sent by the game)
+var RUNS_TAB = 'Runs';
+var RUNS_TOKEN = 'dragons-favor-runs-v1';
+var RUNS_COLS = ['Received', 'Version', 'Player', 'Character', 'Discipline', 'Discipline 2', 'Random', 'Peril', 'Won',
+  'Stretch', 'Rounds', 'Unmade', 'Ended by', 'Minutes', 'Report'];
+
+function addRun_(body) {
+  if (body.token !== RUNS_TOKEN) return out_({ ok: false, error: 'ignored' });
+  var r = body.runReport || {};
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var ss = ss_();
+    var sh = ss.getSheetByName(RUNS_TAB);
+    if (!sh) { sh = ss.insertSheet(RUNS_TAB); sh.appendRow(RUNS_COLS); sh.setFrozenRows(1); }
+    function s(v, n) { return v === undefined || v === null ? '' : String(v).slice(0, n || 200); }
+    var json = JSON.stringify(r);
+    if (json.length > 48000) json = json.slice(0, 48000);   // (a cell holds 50,000 characters)
+    sh.appendRow([new Date(), s(r.version), s(r.player, 40), s(r.character), s(r.discipline), s(r.discipline_2), r.random_discipline ? 'yes' : '',
+      Number(r.peril) || 0, r.won ? 'yes' : 'no', Number(r.stretch) || 0, Number(r.rounds) || 0, Number(r.unmade) || 0, s(r.ended_by), Number(r.minutes) || 0, json]);
+    return out_({ ok: true });
+  } finally { lock.releaseLock(); }
 }
